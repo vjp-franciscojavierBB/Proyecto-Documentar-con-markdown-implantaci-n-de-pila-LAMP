@@ -54,7 +54,32 @@ Entre los eventos que deberán generar avisos se encuentran:
 - Caída del servicio MySQL/MariaDB.
 - Problemas de conectividad de red.
 
-Los umbrales concretos de alerta se definirán y ajustarán durante la revisión de la configuración de monitorización.
+
+### 5.1. Umbrales de alerta
+
+Se establecerán dos niveles de alerta: Warning (advertencia) y Critical (crítico).
+
+Los siguientes valores serán los umbrales iniciales de referencia:
+
+| Recurso | Warning | Critical |
+|---|---|---|
+| CPU | Superior al 80% durante 5 minutos | Superior al 90% durante 5 minutos |
+| Memoria RAM | Superior al 85% de uso | Superior al 95% de uso |
+| Disco | Más del 80% de espacio ocupado | Más del 90% de espacio ocupado |
+| Apache | Servicio detenido | No disponible para los usuarios |
+| MySQL/MariaDB | Servicio detenido | No disponible para las aplicaciones |
+
+Los umbrales se podrán ajustar según la capacidad del servidor y el comportamiento habitual de la infraestructura.
+
+### 5.2. Actuación ante las alertas
+
+Cuando se genere una alerta se aplicará el siguiente procedimiento:
+
+- **Warning:** el administrador revisará las métricas y comprobará si existe un consumo anormal de recursos.
+- **Critical:** se deberá investigar la incidencia de forma prioritaria y aplicar las medidas necesarias para recuperar el servicio.
+- **Caída de servicios:** se comprobará el estado de Apache o MySQL/MariaDB, se revisarán sus registros y se documentará la incidencia.
+
+Las alertas deberán quedar registradas para facilitar el seguimiento y detectar problemas recurrentes.
 
 ## 6. Revisión y mantenimiento
 
