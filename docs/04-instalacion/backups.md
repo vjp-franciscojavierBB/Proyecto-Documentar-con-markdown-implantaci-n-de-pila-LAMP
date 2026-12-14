@@ -31,12 +31,16 @@ Se utilizarán las siguientes herramientas:
 
 Se establece la siguiente planificación:
 
-| Tipo de copia | Frecuencia | Descripción |
-|---|---|---|
-| Bases de datos | Diaria | Exportación de las bases de datos mediante mysqldump. |
-| Archivos web | Diaria | Copia de los archivos de la aplicación mediante rsync. |
-| Configuración | Semanal | Copia de los archivos de configuración de los servicios. |
-| Copia completa | Semanal | Reunión de los datos y archivos necesarios para la recuperación. |
+
+| Tipo de copia | Frecuencia | Horario | Descripción |
+|---|---|---|---|
+| Bases de datos | Diaria | 02:00 | Exportación mediante mysqldump. |
+| Archivos web | Diaria | 02:30 | Copia mediante rsync. |
+| Configuración | Semanal (domingo) | 03:00 | Copia de los archivos de configuración. |
+| Copia completa | Semanal (domingo) | 03:30 | Copia de los datos y archivos necesarios para la recuperación. |
+| Copia mensual | Mensual (día 1) | 04:00 | Copia completa adicional para conservación a largo plazo. |
+
+
 
 Las copias diarias se realizarán durante la madrugada para reducir el impacto sobre el funcionamiento normal de la empresa.
 
@@ -84,15 +88,21 @@ El resultado será un archivo comprimido con extensión `.gz`.
 
 Las tareas se programarán mediante cron para evitar que el administrador tenga que ejecutarlas manualmente.
 
-Ejemplo de entrada en el cron:
+Se establecerán las siguientes entradas de ejemplo:
 
 ```cron
-0 2 * * * /usr/local/bin/backup.sh
+0 2 * * * /usr/local/bin/backup-bbdd.sh
+30 2 * * * /usr/local/bin/backup-web.sh
+0 3 * * 0 /usr/local/bin/backup-config.sh
+30 3 * * 0 /usr/local/bin/backup-completo.sh
+0 4 1 * * /usr/local/bin/backup-mensual.sh
 ```
 
-Esta programación ejecutará el script de copias todos los días a las 02:00 horas.
+Cada script será responsable de realizar su correspondiente copia y registrar el resultado de la ejecución.
 
-El script deberá registrar los resultados de cada ejecución para facilitar la detección de errores.
+La automatización deberá comprobar que los procesos finalizan correctamente y registrar los errores para facilitar su diagnóstico.
+
+Los horarios se han establecido durante la madrugada para reducir el impacto sobre el funcionamiento normal de la empresa.
 
 ## 7. Política de rotación y conservación
 
@@ -107,6 +117,23 @@ Para evitar que el almacenamiento se llene, se establecerá una política de con
 Las copias más antiguas se eliminarán automáticamente cuando superen el periodo establecido.
 
 Siempre que sea posible, se conservará una copia adicional en una ubicación externa al servidor principal para proteger la información ante fallos físicos o incidentes de seguridad.
+
+
+### 7.1. Aplicación de la política de rotación
+
+La eliminación de copias antiguas se realizará mediante un proceso automatizado de mantenimiento.
+
+Se aplicarán las siguientes reglas:
+
+- Las copias diarias se conservarán durante 7 días.
+- Las copias semanales se conservarán durante 4 semanas.
+- Las copias mensuales se conservarán durante 3 meses.
+- Antes de eliminar una copia se comprobará que existen otras copias válidas disponibles.
+
+El proceso de rotación deberá registrar los archivos eliminados y cualquier error producido durante su ejecución.
+
+Se recomienda realizar una comprobación periódica del espacio disponible para evitar que el almacenamiento se agote.
+
 
 ## 8. Seguridad de las copias
 
