@@ -14,7 +14,8 @@ flowchart LR
 | Componente | Línea de versión | Función |
 | --- | --- | --- |
 | Ubuntu Server | 24.04 LTS | Sistema base |
-| Apache | 2.4 | Aloja dos sitios virtuales |
+| Apache | 2.4.59 | Aloja dos sitios virtuales |
+| Certbot | 2.9 | Gestiona certificados TLS con ACME |
 | PHP | 8.3 | Ejecuta las aplicaciones |
 | MariaDB | 10.11 | Mantiene los esquemas web y gestión |
 | OpenSSH y UFW | Paquetes de Ubuntu | Controlan el acceso administrativo y de red |
